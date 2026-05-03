@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudentOS Ultra</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Segoe UI";
+}
+
+body{
+  height:100vh;
+  overflow:hidden;
+  background:#0f172a;
+  color:white;
+}
+
+/* SCREENS */
+.screen{display:none;height:100vh;}
+.active{display:flex;justify-content:center;align-items:center;flex-direction:column;}
+
+/* BUTTON */
+button{
+  background:#1e3a8a;
+  border:none;
+  color:white;
+  padding:8px;
+  margin:5px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+/* AUTH */
+.auth{
+  background:rgba(255,255,255,0.1);
+  padding:20px;
+  border-radius:12px;
+}
+
+/* DESKTOP */
+#desktop{
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap;
+  padding:20px;
+}
+
+.app{
+  width:100px;
+  text-align:center;
+  cursor:pointer;
+}
+
+.app div{
+  background:rgba(255,255,255,0.1);
+  padding:20px;
+  border-radius:12px;
+}
+
+/* WINDOWS */
+.window{
+  position:absolute;
+  width:340px;
+  height:420px;
+  background:rgba(20,20,40,0.95);
+  display:none;
+  flex-direction:column;
+  border-radius:14px;
+  top:100px;
+  left:100px;
+}
+
+.header{
+  background:#1e3a8a;
+  padding:10px;
+  display:flex;
+  justify-content:space-between;
+  cursor:move;
+}
+
+.content{
+  padding:10px;
+  flex:1;
+  overflow:auto;
+}
+
+input,textarea{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  margin:5px 0;
+  background:rgba(255,255,255,0.1);
+  color:white;
+}
+
+/* TASKBAR */
+#taskbar{
+  position:fixed;
+  bottom:0;
+  width:100%;
+  height:45px;
+  background:rgba(0,0,0,0.5);
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  padding:10px;
+}
+
+/* COLOR BUTTONS */
+.colorBtn{
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  border:none;
+  margin:5px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LANDING -->
+<div id="landing" class="screen active">
+<h1>StudentOS 🚀</h1>
+<button onclick="show('login')">Login</button>
+<button onclick="show('signup')">Signup</button>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="screen">
+<div class="auth">
+<h3>Login</h3>
+<input id="lu" placeholder="Username">
+<input id="lp" type="password">
+<button onclick="login()">Enter</button>
+</div>
+</div>
+
+<!-- SIGNUP -->
+<div id="signup" class="screen">
+<div class="auth">
+<h3>Signup</h3>
+<input id="su">
+<input id="sp" type="password">
+<button onclick="signup()">Register</button>
+</div>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktopScreen" class="screen">
+
+<div id="desktop">
+<div class="app" onclick="openApp('notes')"><div>📝</div>Notes</div>
+<div class="app" onclick="openApp('focus')"><div>🎯</div>Focus</div>
+<div class="app" onclick="openApp('camera')"><div>📷</div>Camera</div>
+<div class="app" onclick="openApp('files')"><div>📁</div>Files</div>
+<div class="app" onclick="openApp('calc')"><div>➕</div>Calc</div>
+<div class="app" onclick="openApp('yt')"><div>📺</div>YouTube</div>
+<div class="app" onclick="openApp('settings')"><div>⚙️</div>Settings</div>
+</div>
+
+<!-- NOTES -->
+<div id="notes" class="window">
+<div class="header">Notes <span onclick="closeApp('notes')">X</span></div>
+<div class="content"><textarea></textarea></div>
+</div>
+
+<!-- FOCUS -->
+<div id="focus" class="window">
+<div class="header">Focus <span onclick="closeApp('focus')">X</span></div>
+<div class="content">
+<h2 id="focusClock"></h2>
+<h3 id="timer">25:00</h3>
+
+<button onclick="startFocus()">Start</button>
+<button onclick="stopFocus()">Stop</button>
+
+<hr>
+
+<h3>To-Do</h3>
+<input id="todoInput">
+<button onclick="addTodo()">Add</button>
+<ul id="todoList"></ul>
+</div>
+</div>
+
+<!-- CAMERA -->
+<div id="camera" class="window">
+<div class="header">Camera <span onclick="closeApp('camera')">X</span></div>
+<div class="content">
+<video id="cam" autoplay width="100%"></video>
+<button onclick="startCam()">Start Camera</button>
+</div>
+</div>
+
+<!-- FILES -->
+<div id="files" class="window">
+<div class="header">Files <span onclick="closeApp('files')">X</span></div>
+<div class="content">
+<input type="file" onchange="loadFile(event)">
+<p id="fileName"></p>
+</div>
+</div>
+
+<!-- CALCULATOR -->
+<div id="calc" class="window">
+<div class="header">Calculator <span onclick="closeApp('calc')">X</span></div>
+<div class="content">
+<input id="calcDisplay" type="text" disabled>
+<div>
+<button onclick="p('7')">7</button><button onclick="p('8')">8</button><button onclick="p('9')">9</button><button onclick="p('/')">/</button>
+<button onclick="p('4')">4</button><button onclick="p('5')">5</button><button onclick="p('6')">6</button><button onclick="p('*')">*</button>
+<button onclick="p('1')">1</button><button onclick="p('2')">2</button><button onclick="p('3')">3</button><button onclick="p('-')">-</button>
+<button onclick="p('0')">0</button><button onclick="res()">=</button><button onclick="clr()">C</button><button onclick="p('+')">+</button>
+</div>
+</div>
+</div>
+
+<!-- YOUTUBE -->
+<div id="yt" class="window">
+<div class="header">YouTube <span onclick="closeApp('yt')">X</span></div>
+<div class="content">
+<iframe width="100%" height="100%" src="https://www.youtube.com/embed/jfKfPfyJRdk" allowfullscreen></iframe>
+</div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="window">
+<div class="header">Settings <span onclick="closeApp('settings')">X</span></div>
+<div class="content">
+<h3>Wallpaper 🎨</h3>
+<button class="colorBtn" style="background:red" onclick="setColor('red')"></button>
+<button class="colorBtn" style="background:pink" onclick="setColor('pink')"></button>
+<button class="colorBtn" style="background:orange" onclick="setColor('orange')"></button>
+<button class="colorBtn" style="background:blue" onclick="setColor('blue')"></button>
+<button class="colorBtn" style="background:green" onclick="setColor('green')"></button>
+<button class="colorBtn" style="background:yellow" onclick="setColor('yellow')"></button>
+<button class="colorBtn" style="background:black" onclick="setColor('black')"></button>
+<button class="colorBtn" style="background:white" onclick="setColor('white')"></button>
+</div>
+</div>
+
+<div id="taskbar"><span id="clock"></span></div>
+
+</div>
+
+<script>
+
+/* NAV */
+function show(id){
+document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+/* USERS */
+let users=JSON.parse(localStorage.getItem("u"))||{admin:"123"};
+
+function signup(){
+users[su.value]=sp.value;
+localStorage.setItem("u",JSON.stringify(users));
+alert("Registered");
+}
+
+function login(){
+if(users[lu.value]==lp.value){
+show("desktopScreen");
+}else alert("Wrong Password");
+}
+
+/* WINDOWS */
+let z=1;
+function openApp(id){
+let w=document.getElementById(id);
+w.style.display="flex";
+w.style.zIndex=++z;
+}
+function closeApp(id){
+document.getElementById(id).style.display="none";
+}
+
+/* DRAG WINDOWS */
+document.querySelectorAll(".window").forEach(win=>{
+let header=win.querySelector(".header");
+let isDown=false, offsetX=0, offsetY=0;
+
+header.addEventListener("mousedown",(e)=>{
+isDown=true;
+offsetX=e.clientX-win.offsetLeft;
+offsetY=e.clientY-win.offsetTop;
+win.style.zIndex=++z;
+});
+
+document.addEventListener("mousemove",(e)=>{
+if(!isDown)return;
+win.style.left=(e.clientX-offsetX)+"px";
+win.style.top=(e.clientY-offsetY)+"px";
+});
+
+document.addEventListener("mouseup",()=>isDown=false);
+});
+
+/* CLOCK */
+setInterval(()=>{
+clock.innerText=new Date().toLocaleTimeString();
+focusClock.innerText=new Date().toLocaleTimeString();
+},1000);
+
+/* FOCUS */
+let time=1500,t;
+function startFocus(){
+clearInterval(t);
+t=setInterval(()=>{
+let m=Math.floor(time/60);
+let s=time%60;
+timer.innerText=`${m}:${s<10?"0"+s:s}`;
+time--;
+if(time<0){clearInterval(t);alert("Done 🎉");time=1500;}
+},1000);
+}
+function stopFocus(){clearInterval(t);}
+
+/* TODO */
+let todos=JSON.parse(localStorage.getItem("todos"))||[];
+function renderTodos(){
+todoList.innerHTML="";
+todos.forEach((t,i)=>{
+let li=document.createElement("li");
+li.textContent=t;
+li.onclick=()=>{todos.splice(i,1);saveTodos();}
+todoList.appendChild(li);
+});
+}
+function addTodo(){
+if(!todoInput.value)return;
+todos.push(todoInput.value);
+todoInput.value="";
+saveTodos();
+}
+function saveTodos(){
+localStorage.setItem("todos",JSON.stringify(todos));
+renderTodos();
+}
+renderTodos();
+
+/* CAMERA */
+function startCam(){
+navigator.mediaDevices.getUserMedia({video:true})
+.then(stream=>cam.srcObject=stream);
+}
+
+/* FILES */
+function loadFile(e){
+fileName.innerText="Loaded: "+e.target.files[0].name;
+}
+
+/* CALC */
+let calcExp="";
+function p(v){calcExp+=v;calcDisplay.value=calcExp;}
+function clr(){calcExp="";calcDisplay.value="";}
+function res(){try{calcExp=eval(calcExp);calcDisplay.value=calcExp;}catch{calcDisplay.value="Error";}}
+
+/* WALLPAPER */
+function setColor(c){
+document.body.style.background=c;
+localStorage.setItem("bg",c);
+}
+let saved=localStorage.getItem("bg");
+if(saved) document.body.style.background=saved;
+
+</script>
+
+</body>
+</html> 
